@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Network Intrusion Detection System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #0a0a1a;
+            color: #00ff88;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0d1117, #1a1a2e);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 2px solid #00ff88;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            color: #00ff88;
+        }
+
+        .header p {
+            color: #888;
+            margin-top: 5px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: #0d1117;
+            border: 1px solid #00ff8833;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .card h2 {
+            color: #00ff88;
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #888;
+            margin-bottom: 5px;
+            font-size: 13px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            background: #1a1a2e;
+            border: 1px solid #00ff8844;
+            border-radius: 8px;
+            color: #00ff88;
+            font-size: 14px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #00ff88, #00cc66);
+            border: none;
+            border-radius: 8px;
+            color: #0a0a1a;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .result {
+            display: none;
+            text-align: center;
+            padding: 30px;
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+
+        .result.attack {
+            background: #ff000022;
+            border: 2px solid #ff0000;
+        }
+
+        .result.normal {
+            background: #00ff8822;
+            border: 2px solid #00ff88;
+        }
+
+        .result h2 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .result p {
+            font-size: 18px;
+            color: #888;
+        }
+
+        .result .risk {
+            font-size: 22px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #888;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <h1>🛡️ Network Intrusion Detection System</h1>
+        <p>AI-Powered Cybersecurity Tool | Developed by Dharshini S R</p>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <h2>🔍 Enter Network Traffic Details</h2>
+            <div class="grid">
+                <div class="form-group">
+                    <label>Duration (seconds)</label>
+                    <input type="number" id="duration" value="0">
+                </div>
+                <div class="form-group">
+                    <label>Protocol Type</label>
+                    <select id="protocol_type">
+                        <option value="tcp">TCP</option>
+                        <option value="udp">UDP</option>
+                        <option value="icmp">ICMP</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Service</label>
+                    <select id="service">
+                        <option value="http">HTTP</option>
+                        <option value="ftp">FTP</option>
+                        <option value="ssh">SSH</option>
+                        <option value="smtp">SMTP</option>
+                        <option value="domain_u">DNS</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Flag</label>
+                    <select id="flag">
+                        <option value="SF">SF (Normal)</option>
+                        <option value="S0">S0 (Suspicious)</option>
+                        <option value="REJ">REJ (Rejected)</option>
+                        <option value="RSTO">RSTO</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Source Bytes</label>
+                    <input type="number" id="src_bytes" value="100">
+                </div>
+                <div class="form-group">
+                    <label>Destination Bytes</label>
+                    <input type="number" id="dst_bytes" value="100">
+                </div>
+                <div class="form-group">
+                    <label>Logged In (0/1)</label>
+                    <input type="number" id="logged_in" value="1" min="0" max="1">
+                </div>
+                <div class="form-group">
+                    <label>Connection Count</label>
+                    <input type="number" id="count" value="10">
+                </div>
+                <div class="form-group">
+                    <label>Service Count</label>
+                    <input type="number" id="srv_count" value="10">
+                </div>
+                <div class="form-group">
+                    <label>Error Rate (0-1)</label>
+                    <input type="number" id="serror_rate" value="0" step="0.01" min="0" max="1">
+                </div>
+                <div class="form-group">
+                    <label>Rerror Rate (0-1)</label>
+                    <input type="number" id="rerror_rate" value="0" step="0.01" min="0" max="1">
+                </div>
+                <div class="form-group">
+                    <label>Same Service Rate (0-1)</label>
+                    <input type="number" id="same_srv_rate" value="1" step="0.01" min="0" max="1">
+                </div>
+                <div class="form-group">
+                    <label>Diff Service Rate (0-1)</label>
+                    <input type="number" id="diff_srv_rate" value="0" step="0.01" min="0" max="1">
+                </div>
+                <div class="form-group">
+                    <label>Dst Host Count</label>
+                    <input type="number" id="dst_host_count" value="100">
+                </div>
+                <div class="form-group">
+                    <label>Dst Host Srv Count</label>
+                    <input type="number" id="dst_host_srv_count" value="100">
+                </div>
+                <div class="form-group">
+                    <label>Dst Host Same Srv Rate</label>
+                    <input type="number" id="dst_host_same_srv_rate" value="1" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label>Dst Host Serror Rate</label>
+                    <input type="number" id="dst_host_serror_rate" value="0" step="0.01">
+                </div>
+            </div>
+
+            <button class="btn" onclick="predict()">🔍 SCAN NETWORK TRAFFIC</button>
+        </div>
+
+        <div class="loading" id="loading">⏳ Analyzing traffic...</div>
+
+        <div class="result" id="result">
+            <h2 id="result-icon"></h2>
+            <h2 id="result-message"></h2>
+            <p id="result-status"></p>
+            <p class="risk" id="result-risk"></p>
+        </div>
+    </div>
+
+    <script>
+        async function predict() {
+            const loading = document.getElementById('loading')
+            const result = document.getElementById('result')
+            loading.style.display = 'block'
+            result.style.display = 'none'
+
+            const data = {
+                duration: document.getElementById('duration').value,
+                protocol_type: document.getElementById('protocol_type').value,
+                service: document.getElementById('service').value,
+                flag: document.getElementById('flag').value,
+                src_bytes: document.getElementById('src_bytes').value,
+                dst_bytes: document.getElementById('dst_bytes').value,
+                logged_in: document.getElementById('logged_in').value,
+                count: document.getElementById('count').value,
+                srv_count: document.getElementById('srv_count').value,
+                serror_rate: document.getElementById('serror_rate').value,
+                rerror_rate: document.getElementById('rerror_rate').value,
+                same_srv_rate: document.getElementById('same_srv_rate').value,
+                diff_srv_rate: document.getElementById('diff_srv_rate').value,
+                dst_host_count: document.getElementById('dst_host_count').value,
+                dst_host_srv_count: document.getElementById('dst_host_srv_count').value,
+                dst_host_same_srv_rate: document.getElementById('dst_host_same_srv_rate').value,
+                dst_host_serror_rate: document.getElementById('dst_host_serror_rate').value
+            }
+
+            const response = await fetch('/predict', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            })
+
+            const res = await response.json()
+            loading.style.display = 'none'
+            result.style.display = 'block'
+
+            if (res.status === 'ATTACK') {
+                result.className = 'result attack'
+                document.getElementById('result-icon').innerHTML = '🔴'
+                document.getElementById('result-message').innerHTML = res.message
+                document.getElementById('result-status').innerHTML = 'Anomaly detected in network traffic!'
+                document.getElementById('result-risk').innerHTML = res.risk
+                document.getElementById('result-risk').style.color = '#ff4444'
+            } else {
+                result.className = 'result normal'
+                document.getElementById('result-icon').innerHTML = '🟢'
+                document.getElementById('result-message').innerHTML = res.message
+                document.getElementById('result-status').innerHTML = 'Traffic appears to be legitimate'
+                document.getElementById('result-risk').innerHTML = res.risk
+                document.getElementById('result-risk').style.color = '#00ff88'
+            }
+        }
+    </script>
+</body>
+
+</html>
